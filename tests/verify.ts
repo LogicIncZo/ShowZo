@@ -91,8 +91,9 @@ export function validatePlan(plan: unknown): ValidationError[] {
   }
 
   // Scene step ranges must map to valid steps
-  for (let i = 0; i < (p.scenes as Record<string, unknown>[]).length; i++) {
-    const s = p.scenes[i] as Record<string, unknown>;
+  const scenes = (p.scenes as Record<string, unknown>[] | undefined) ?? [];
+  for (let i = 0; i < scenes.length; i++) {
+    const s = scenes[i] as Record<string, unknown>;
     if (s.stepRange) {
       const range = s.stepRange as [number, number];
       if (!Array.isArray(range) || range.length !== 2) {

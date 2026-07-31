@@ -68,4 +68,5 @@ export interface RecordingState {
   elapsedMs: number;
   error?: string;
   log?: string[];
+  hasVideo?: boolean;
 }

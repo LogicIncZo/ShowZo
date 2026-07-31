@@ -2,7 +2,7 @@
 export interface Step {
   id: string;
   order: number;
-  action: "navigate" | "click" | "type" | "scroll" | "wait" | "screenshot" | "hover" | "select" | "press" | "highlight";
+  action: "navigate" | "click" | "type" | "scroll" | "wait" | "screenshot" | "hover" | "select" | "press" | "highlight" | "assert";
   target?: string;
   value?: string | number;
   narration: string;
@@ -15,9 +15,20 @@ export interface Plan {
   title: string;
   url: string;
   steps: Step[];
+  scenes?: Scene[];
   metadata?: {
     estimatedDuration?: number;
   };
+}
+
+/** A narrated segment of a walkthrough, grouping steps */
+export interface Scene {
+  order: number;
+  title: string;
+  narration: string;
+  duration: number;
+  zoomTarget?: { x: number; y: number; scale: number };
+  stepRange?: [number, number];
 }
 
 /** Status of a single recorded step */
@@ -36,16 +47,19 @@ export interface StepRecordState {
 /** Full recording session state */
 export interface Session {
   id: string;
-  status: "created" | "recording" | "assembling" | "completed" | "failed";
+  status: "created" | "recording" | "assembling" | "complete" | "failed";
   url: string;
   plan: Plan;
   steps: StepRecordState[];
+  stepsStatus: StepRecordState[];
   currentStep: number;
   totalSteps: number;
   elapsedMs: number;
   startedAt: number;
+  createdAt: number;
   completedAt?: number;
   finalVideo?: string;
+  videoUrl?: string;
   error?: string;
   log: string[];
 }

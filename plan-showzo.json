@@ -1,0 +1,12 @@
+{
+  "title": "ShowZo Walkthrough Generator Demo",
+  "url": "https://showzo-cashlessconsumer.zocomputer.io",
+  "steps": [
+    {"id":"1","order":1,"action":"navigate","target":"https://showzo-cashlessconsumer.zocomputer.io","narration":"ShowZo is an agentic walkthrough video generator that creates narrated product tours from just a URL and scenario."},
+    {"id":"2","order":2,"action":"wait","value":"3000","narration":"Enter a URL and describe what you want to show. The AI plans every step automatically."},
+    {"id":"3","order":3,"action":"scroll","value":"400","narration":"ShowZo uses a headless browser to record real interactions — not mockups or simulations."},
+    {"id":"4","order":4,"action":"wait","value":"2000","narration":"It generates natural-sounding narration for each step using Edge TTS voices."},
+    {"id":"5","order":5,"action":"scroll","value":"400","narration":"The final video combines screenshots, narration, and transitions into a polished MP4."},
+    {"id":"6","order":6,"action":"wait","value":"2000","narration":"Built on Zo Computer — open-source, self-hosted, and fully customizable."}
+  ]
+}

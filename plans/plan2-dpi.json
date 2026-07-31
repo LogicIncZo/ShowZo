@@ -1,0 +1,31 @@
+{
+  "title": "NPCI & India's Digital Payment Infrastructure",
+  "url": "https://www.npci.org.in",
+  "steps": [
+    {
+      "id": "1", "order": 1, "action": "navigate",
+      "target": "https://www.npci.org.in",
+      "narration": "Welcome to NPCI, the National Payments Corporation of India. NPCI operates India's retail payment and settlement systems including UPI, RuPay, and NACH, processing over ten billion transactions monthly."
+    },
+    {
+      "id": "2", "order": 2, "action": "scroll",
+      "value": "800",
+      "narration": "Scrolling down the NPCI homepage reveals the organization's core products — UPI for instant payments, RuPay as India's domestic card network, and FASTag for electronic toll collection."
+    },
+    {
+      "id": "3", "order": 3, "action": "scroll",
+      "value": "800",
+      "narration": "Further down, NPCI showcases its key achievements and transaction volumes. UPI alone processes over 14 billion transactions monthly, making India a global leader in real-time digital payments."
+    },
+    {
+      "id": "4", "order": 4, "action": "navigate",
+      "target": "https://www.npci.org.in/what-we-do/upi/npci-bank-account-number-mapping",
+      "narration": "NPCI also provides bank account number mapping services, ensuring seamless interoperability between different banks and payment service providers across the Unified Payments Interface."
+    },
+    {
+      "id": "5", "order": 5, "action": "navigate",
+      "target": "https://www.npci.org.in/what-we-do/nach",
+      "narration": "NACH, the National Automated Clearing House, enables bulk transactions like salary credits, dividend payments, and recurring mandates for India's banking system."
+    }
+  ]
+}

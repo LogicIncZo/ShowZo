@@ -1,0 +1,31 @@
+{
+  "title": "NPCI — Unified Payments Interface (UPI)",
+  "url": "https://www.npci.org.in",
+  "steps": [
+    {
+      "id": "1", "order": 1, "action": "navigate",
+      "target": "https://www.npci.org.in",
+      "narration": "NPCI is the umbrella organisation for all retail payment systems in India, including UPI, RuPay, and IMPS."
+    },
+    {
+      "id": "2", "order": 2, "action": "navigate",
+      "target": "https://www.npci.org.in/what-we-do/upi/product-overview",
+      "narration": "UPI is India's real-time payment system that powers billions of transactions. Let's explore how it works."
+    },
+    {
+      "id": "3", "order": 3, "action": "scroll",
+      "target": "500",
+      "narration": "UPI enables instant money transfer between bank accounts using a simple virtual payment address."
+    },
+    {
+      "id": "4", "order": 4, "action": "navigate",
+      "target": "https://www.npci.org.in/what-we-do/upi/upi-statistics",
+      "narration": "UPI statistics show the explosive growth in transaction volumes, reaching over 13 billion monthly transactions."
+    },
+    {
+      "id": "5", "order": 5, "action": "scroll",
+      "target": "500",
+      "narration": "These statistics demonstrate UPI's dominance in India's digital payment ecosystem with year-over-year growth."
+    }
+  ]
+}

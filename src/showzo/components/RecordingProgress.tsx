@@ -62,6 +62,31 @@ export default function RecordingProgress({ state, onCancel, onComplete }: Props
         <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
           {formatTime(localElapsed)} total
         </p>
+        {state.hasVideo && (
+          <div className="mt-6">
+            <a
+              href={`/api/session/${state.sessionId}/video`}
+              download
+              className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-6 py-3 text-sm font-medium text-white hover:bg-indigo-500 transition-colors"
+            >
+              <svg className="size-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              Download Video
+            </a>
+            <p className="mt-2 text-xs text-zinc-400">
+              MP4 {formatTime(localElapsed)} — narrated walkthrough
+            </p>
+          </div>
+        )}
+        <div className="mt-4">
+          <button
+            onClick={() => window.location.reload()}
+            className="text-sm text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300 underline underline-offset-2"
+          >
+            Create another walkthrough
+          </button>
+        </div>
       </div>
     );
   }

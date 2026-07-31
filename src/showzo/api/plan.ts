@@ -138,7 +138,7 @@ function safeAction(a: string): Step["action"] {
  */
 function fallbackPlan(url: string, scenario: string): ActionPlan {
   const steps: Step[] = [
-    { id: "1", order: 1, action: "navigate", target: url, pauseMs: 2000 },
+    { id: "1", order: 1, action: "navigate", target: url, narration: "Navigate to the page", pauseMs: 2000 },
   ];
 
   // Parse the scenario to guess the action
@@ -146,7 +146,7 @@ function fallbackPlan(url: string, scenario: string): ActionPlan {
   if (s.includes("search") || s.includes("find")) {
     steps.push(
       { id: "2", order: 2, action: "click", target: "input[type=search], input[placeholder*=search], [aria-label*=search]", narration: "Focus the search box", pauseMs: 500 },
-      { id: "3", order: 3, action: "wait", value: 500, pauseMs: 200 },
+      { id: "3", order: 3, action: "wait", value: 500, narration: "Wait for results", pauseMs: 200 },
     );
   }
 

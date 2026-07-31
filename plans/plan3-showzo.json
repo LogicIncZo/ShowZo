@@ -1,0 +1,31 @@
+{
+  "title": "ShowZo — Agentic Walkthrough Video Generator",
+  "url": "http://127.0.0.1:58819",
+  "steps": [
+    {
+      "id": "1", "order": 1, "action": "navigate",
+      "target": "http://127.0.0.1:58819",
+      "narration": "ShowZo is an agentic walkthrough video generator — input a URL and describe a scenario, and ShowZo autonomously plans and records a walkthrough."
+    },
+    {
+      "id": "2", "order": 2, "action": "navigate",
+      "target": "http://127.0.0.1:58819/showzo",
+      "narration": "The main generator page lets you enter a website URL and describe what actions to perform. ShowZo uses AI to generate a step-by-step plan."
+    },
+    {
+      "id": "3", "order": 3, "action": "navigate",
+      "target": "http://127.0.0.1:58819/showzo/videos",
+      "narration": "The videos gallery showcases completed walkthroughs. Each recording can be previewed and downloaded directly from this page."
+    },
+    {
+      "id": "4", "order": 4, "action": "navigate",
+      "target": "http://127.0.0.1:58819/showzo/docs",
+      "narration": "The documentation explains the architecture — ShowZo uses agent-browser for screenshots, Edge TTS for narration, and FFmpeg for video assembly."
+    },
+    {
+      "id": "5", "order": 5, "action": "navigate",
+      "target": "http://127.0.0.1:58819",
+      "narration": "Built with React, TypeScript, and Hono, ShowZo runs entirely on Zo Computer — demonstrating open-source, self-hosted walkthrough video generation."
+    }
+  ]
+}

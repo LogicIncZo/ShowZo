@@ -10,7 +10,30 @@ export default function UrlForm({ onSubmit, initialUrl = "", initialScenario = "
   const [url, setUrl] = useState(initialUrl);
   const [scenario, setScenario] = useState(initialScenario);
   const [loading, setLoading] = useState(false);
+  const [suggesting, setSuggesting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  async function suggestIdea() {
+    const cleanUrl = url.trim();
+    if (!cleanUrl) return;
+    try { new URL(cleanUrl); } catch { return; }
+    setSuggesting(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/suggest-idea", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: cleanUrl }),
+      });
+      const data = await res.json();
+      if (data.error) { setError(data.error); return; }
+      if (data.suggestion) setScenario(data.suggestion);
+    } catch {
+      setError("Failed to get idea");
+    } finally {
+      setSuggesting(false);
+    }
+  }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -68,6 +91,28 @@ export default function UrlForm({ onSubmit, initialUrl = "", initialScenario = "
         </p>
       </div>
 
+      {/* Suggest Idea button */}
+      <div className="flex justify-end -mt-3">
+        <button
+          type="button"
+          onClick={suggestIdea}
+          disabled={suggesting || !url.trim()}
+          className="inline-flex items-center gap-1.5 rounded-md border border-zinc-300 dark:border-zinc-600 bg-white dark:bg-zinc-800 px-3 py-1.5 text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+        >
+          {suggesting ? (
+            <>
+              <Spinner className="size-3" />
+              Thinking…
+            </>
+          ) : (
+            <>
+              <Lightbulb className="size-3.5" />
+              Suggest Idea
+            </>
+          )}
+        </button>
+      </div>
+
       {/* Scenario field */}
       <div>
         <label htmlFor="scenario" className="block text-sm font-medium mb-1.5">
@@ -121,5 +166,43 @@ function LoadingDots() {
       <span className="size-1.5 animate-bounce rounded-full bg-white [animation-delay:150ms]" />
       <span className="size-1.5 animate-bounce rounded-full bg-white [animation-delay:300ms]" />
     </span>
+  );
+}
+
+/** Minimal SVG spinner */
+function Spinner({ className = "size-4" }: { className?: string }) {
+  return (
+    <svg
+      className={`animate-spin ${className}`}
+      xmlns="http://www.w3.org/2000/svg"
+      fill="none"
+      viewBox="0 0 24 24"
+    >
+      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+      <path
+        className="opacity-75"
+        fill="currentColor"
+        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+      />
+    </svg>
+  );
+}
+
+function Lightbulb({ className = "size-4" }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 006 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" />
+      <path d="M9 18h6" />
+      <path d="M10 22h4" />
+    </svg>
   );
 }

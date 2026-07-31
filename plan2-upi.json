@@ -1,0 +1,36 @@
+{
+  "title": "UPI Product Overview Demo",
+  "url": "https://www.npci.org.in/what-we-do/upi/product-overview",
+  "steps": [
+    {
+      "id": "1", "order": 1, "action": "navigate",
+      "target": "https://www.npci.org.in/what-we-do/upi/product-overview",
+      "narration": "Welcome to NPCI's UPI product overview page. UPI is India's instant payment system, processing over 10 billion transactions per month."
+    },
+    {
+      "id": "2", "order": 2, "action": "wait",
+      "target": "", "value": "2000",
+      "narration": "UPI revolutionized digital payments by enabling real-time money transfer between any bank accounts using just a virtual payment address."
+    },
+    {
+      "id": "3", "order": 3, "action": "scroll",
+      "target": "", "value": "600",
+      "narration": "Scrolling reveals the key features: interoperability, round-the-clock availability, and support for both P2P and P2M transactions."
+    },
+    {
+      "id": "4", "order": 4, "action": "navigate",
+      "target": "https://www.npci.org.in/what-we-do/upi/upi-products",
+      "narration": "Let's explore UPI products and services. AutoPay, UPI Lite, and UPI 123Pay for feature phones are expanding access to millions."
+    },
+    {
+      "id": "5", "order": 5, "action": "wait",
+      "target": "", "value": "2000",
+      "narration": "UPI's ecosystem includes payment apps from major banks, fintech companies, and global players — all interoperable on one open network."
+    },
+    {
+      "id": "6", "order": 6, "action": "scroll",
+      "target": "", "value": "500",
+      "narration": "NPCI continues to innovate with UPI for secondary market transactions, RuPay credit card linkage, and cross-border payments."
+    }
+  ]
+}

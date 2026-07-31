@@ -1,128 +1,90 @@
 /**
- * record.test.ts — Unit tests for record.ts pure functions
+ * record.test.ts — Unit tests for subtitle formatting helpers
  *
- * Tests generateCaptions and formatSrtTime from the record module.
- * These are the only pure functions in record.ts that can be tested
- * without agent-browser.
+ * Tests buildSrt and formatTime from the orchestrator module.
+ * These are the only pure functions in the pipeline that can be
+ * tested without agent-browser or edge-tts.
  */
 
 import { describe, test, expect } from "bun:test";
-import { generateCaptions } from "../pipeline/record";
+import { buildSrt, formatTime } from "../src/showzo/pipeline/orchestrator";
 
-// ── SRT Format ─────────────────────────────────────────────────────────────
+// ── formatTime ─────────────────────────────────────────────────────────────
 
-describe("generateCaptions", () => {
-  test("generates valid SRT for single scene", () => {
-    const srt = generateCaptions([
-      { narration: "Hello and welcome to this demo.", duration: 10, order: 1 },
-    ]);
+describe("formatTime", () => {
+  test("formats seconds as SRT timestamp (HH:MM:SS,mmm)", () => {
+    expect(formatTime(0)).toBe("00:00:00,000");
+    expect(formatTime(5)).toBe("00:00:05,000");
+    expect(formatTime(65)).toBe("00:01:05,000");
+    expect(formatTime(3661)).toBe("01:01:01,000");
+  });
 
-    // Must start with a sequence number
-    const lines = srt.split("\n").filter(l => l.trim());
-    expect(lines.length).toBeGreaterThan(0);
+  test("pads all fields to fixed width", () => {
+    expect(formatTime(9.5)).toBe("00:00:09,500");
+    expect(formatTime(59.99)).toBe("00:00:59,990");
+  });
 
-    // First line should be "1" (sequence number)
+  test("handles fractional seconds (millisecond precision)", () => {
+    expect(formatTime(0.25)).toBe("00:00:00,250");
+    expect(formatTime(59.99)).toBe("00:00:59,990");
+  });
+});
+
+// ── buildSrt ───────────────────────────────────────────────────────────────
+
+describe("buildSrt", () => {
+  test("generates valid SRT for a single entry", () => {
+    const srt = buildSrt([{ index: 1, start: 0, end: 10, text: "Hello and welcome to this demo." }]);
+
+    const lines = srt.split("\n").filter((l) => l.trim());
     expect(lines[0]).toBe("1");
-
-    // Second line should be a time range
     expect(lines[1]).toMatch(/\d{2}:\d{2}:\d{2},\d{3} --> \d{2}:\d{2}:\d{2},\d{3}/);
-
-    // Should end with blank line (SRT conventions)
+    expect(lines[2]).toBe("Hello and welcome to this demo.");
     expect(srt.endsWith("\n")).toBe(true);
   });
 
-  test("generates sequential numbering for multiple scenes", () => {
-    const srt = generateCaptions([
-      { narration: "Scene one.", duration: 5, order: 1 },
-      { narration: "Scene two.", duration: 5, order: 2 },
+  test("emits sequential numbering for multiple entries", () => {
+    const srt = buildSrt([
+      { index: 1, start: 0, end: 5, text: "Scene one." },
+      { index: 2, start: 5, end: 10, text: "Scene two." },
     ]);
 
     const seqNums = srt.match(/^\d+$/gm)?.map(Number) || [];
-    expect(seqNums).toEqual([1, 2, 3, expect.any(Number)]);
-    expect(seqNums.length).toBeGreaterThanOrEqual(2);
-  });
-
-  test("handles empty narration gracefully", () => {
-    const srt = generateCaptions([
-      { narration: "", duration: 5, order: 1 },
-    ]);
-
-    // Empty narration should produce no subtitle entries
-    const seqNums = srt.match(/^\d+$/gm);
-    expect(seqNums).toBeNull();
-
-    // But should still be valid SRT (just empty)
-    expect(srt).toBe("");
-  });
-
-  test("chunks long narration into multiple subtitles", () => {
-    const longNarration = "This is a very long sentence that should be split across multiple subtitle entries because each entry should not exceed a reasonable character length for comfortable reading on screen.";
-    const srt = generateCaptions([
-      { narration: longNarration, duration: 30, order: 1 },
-    ]);
-
-    const seqNums = srt.match(/^\d+$/gm);
-    expect(seqNums).not.toBeNull();
-    expect(seqNums!.length).toBeGreaterThan(1);
-
-    // Each subtitle text should be reasonably sized
-    const blocks = srt.split(/\n\n/).filter(b => b.trim());
-    for (const block of blocks) {
-      const lines = block.split("\n");
-      const text = lines.slice(2).join(" ");
-      if (text.trim()) {
-        expect(text.length).toBeLessThanOrEqual(120); // per SRT convention
-      }
-    }
+    expect(seqNums).toEqual([1, 2]);
   });
 
   test("timestamps are sequential and non-overlapping", () => {
-    const srt = generateCaptions([
-      { narration: "First scene narration text here for testing.", duration: 10, order: 1 },
-      { narration: "Second scene with more content to verify timing continuity.", duration: 15, order: 2 },
+    const srt = buildSrt([
+      { index: 1, start: 0, end: 10, text: "First scene." },
+      { index: 2, start: 10, end: 25, text: "Second scene." },
+      { index: 3, start: 25, end: 30, text: "Third scene." },
     ]);
 
-    // Parse all time ranges
-    const timeMatches = srt.matchAll(/(\d{2}:\d{2}:\d{2},\d{3}) --> (\d{2}:\d{2}:\d{2},\d{3})/g);
-    let prevEnd = "00:00:00,000";
+    const timeMatches = [...srt.matchAll(/(\d{2}:\d{2}:\d{2},\d{3}) --> (\d{2}:\d{2}:\d{2},\d{3})/g)];
+    expect(timeMatches).toHaveLength(3);
+
+    let prevEnd = 0;
     for (const match of timeMatches) {
-      const [_, start, end] = match;
-      // Start should be >= previous end
-      expect(compareSrtTime(start, prevEnd)).toBeGreaterThanOrEqual(-1); // Allow small epsilon
-      // End should be >= start
-      expect(compareSrtTime(end, start)).toBeGreaterThanOrEqual(0);
+      const start = srtTimeToSec(match[1]);
+      const end = srtTimeToSec(match[2]);
+      expect(start).toBeGreaterThanOrEqual(prevEnd);
+      expect(end).toBeGreaterThanOrEqual(start);
       prevEnd = end;
     }
   });
 
-  test("handles multiple scenes with mixed empty and non-empty narration", () => {
-    const srt = generateCaptions([
-      { narration: "Scene with narration.", duration: 5, order: 1 },
-      { narration: "", duration: 3, order: 2 }, // silent scene
-      { narration: "Final scene with text.", duration: 7, order: 3 },
-    ]);
+  test("handles empty text entries", () => {
+    const srt = buildSrt([{ index: 1, start: 0, end: 3, text: "" }]);
+    // Raw line 3 (index 2) is blank for empty text
+    expect(srt.split("\n")[2]).toBe("");
+  });
 
-    const seqNums = srt.match(/^\d+$/gm)?.length || 0;
-    // Should have entries for scene 1 and 3, skip scene 2
-    expect(seqNums).toBeGreaterThan(0);
-
-    // Time should account for the silent scene
-    const timeMatches = srt.match(/(\d{2}:\d{2}:\d{2},\d{3}) --> (\d{2}:\d{2}:\d{2},\d{3})/g);
-    if (timeMatches && timeMatches.length > 0) {
-      const lastMatch = timeMatches[timeMatches.length - 1];
-      const endTime = lastMatch.split(" --> ")[1];
-      // Should have advanced past the silent duration
-      const totalSec = srtTimeToSec(endTime);
-      expect(totalSec).toBeGreaterThan(3); // silent scene gap
-    }
+  test("returns empty string for no entries", () => {
+    expect(buildSrt([])).toBe("");
   });
 });
 
 // ── Helpers ────────────────────────────────────────────────────────────────
-
-function compareSrtTime(a: string, b: string): number {
-  return srtTimeToSec(a) - srtTimeToSec(b);
-}
 
 function srtTimeToSec(t: string): number {
   const [h, m, rest] = t.split(":");

@@ -1,0 +1,31 @@
+{
+  "title": "CashlessConsumer Demo",
+  "url": "https://cashlessconsumer.in",
+  "steps": [
+    {
+      "id": "1", "order": 1, "action": "navigate",
+      "target": "https://cashlessconsumer.in",
+      "narration": "Welcome to CashlessConsumer — your guide to India's digital finance landscape. Let's explore the homepage."
+    },
+    {
+      "id": "2", "order": 2, "action": "wait",
+      "target": "", "value": "2000",
+      "narration": "The homepage showcases our fintech research and newsletter. CashlessConsumer tracks India's shift to digital payments with deep investigative reports."
+    },
+    {
+      "id": "3", "order": 3, "action": "scroll",
+      "target": "", "value": "500",
+      "narration": "Scrolling down reveals our content archive — from UPI ecosystem analysis to digital public infrastructure investigations."
+    },
+    {
+      "id": "4", "order": 4, "action": "navigate",
+      "target": "https://cashlessconsumer.in/about",
+      "narration": "Let's visit the About page to understand our mission. CashlessConsumer is a consumer research collective focused on fintech accountability."
+    },
+    {
+      "id": "5", "order": 5, "action": "wait",
+      "target": "", "value": "1500",
+      "narration": "We publish evidence-based analysis of India's fintech ecosystem, focusing on consumer protection, data rights, and market transparency."
+    }
+  ]
+}

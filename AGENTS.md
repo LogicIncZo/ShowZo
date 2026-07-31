@@ -1,6 +1,6 @@
 # ShowZo AGENTS.md
 
-_Last updated: 2026-07-22 — Hackathon submission ready_
+_Last updated: 2026-07-22 — Skill layer added_
 
 ## What is ShowZo
 
@@ -31,6 +31,18 @@ Agentic walkthrough video generator. Input a URL + scenario, get a produced prod
 │Screens  │ │ assy    │
 │hots     │ │ + audio │
 └─────────┘ └─────────┘
+
+## Skill Layer (Ask Zo Integration)
+
+ShowZo pipeline is also available as a skill at `Skills/showzo-video/`:
+
+  bun run Skills/showzo-video/scripts/create-video.ts \
+    --url <url> --scenario "<desc>" --output <path>
+
+Returns: path to produced MP4 + session workspace for debugging.
+
+Usage in conversation: "create a walkthrough video of <url> showing <scenario>"
+Zo will invoke the skill script above with the provided parameters.
 ```
 
 ## Directory Layout
@@ -60,6 +72,9 @@ bunx tsc --noEmit
 
 # Tests
 bun test
+
+# Skill CLI (Ask Zo integration)
+bun run Skills/showzo-video/scripts/create-video.ts --help
 ```
 
 ## Competitive Advantage
@@ -69,6 +84,7 @@ Unlike SaaS walkthrough tools (Trupeer, StoryX, Demostack):
 - **AI scene generation** — LLM generates step-by-step plans from natural language
 - **Real browser recording** — not a mockup builder
 - **Agentic** — browser automation executes the walkthrough autonomously
+- **Skill layer** — callable from natural language via Ask Zo
 
 ## Pipeline Workflow
 
@@ -81,8 +97,20 @@ Unlike SaaS walkthrough tools (Trupeer, StoryX, Demostack):
 7. FFmpeg assembles screenshots + audio → final video
 8. User previews and downloads video
 
+Same pipeline is callable via the skill CLI directly, bypassing the web UI.
+
 ## Active Issues
 
 - #12 — Screenshot-snapshot fallback mode (for when pages can't be navigated)
 - #19 — Record dogfood demo video (ShowZo recording itself)
 - #20 — Hackathon submission writeup
+
+## Pages
+
+| Route | Component | Description |
+|-------|-----------|-------------|
+| `/showzo` | `ShowZoPage` → `ShowZoApp` | Main app — input URL + scenario, generate plan, record |
+| `/showzo/videos` | `ShowZoVideosPage` | Gallery of completed walkthroughs, download/preview |
+| `/showzo/docs` | `ShowZoDocsPage` | Architecture, API reference, usage guide |
+
+**Note:** `ShowZoApp` no longer has its own header/nav — site chrome (title + nav links) lives in `ShowZoPageLayout` in `src/pages/showzo.tsx`.

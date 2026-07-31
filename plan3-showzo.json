@@ -1,0 +1,41 @@
+{
+  "title": "ShowZo — AI Video Generator Demo",
+  "url": "https://showzo-cashlessconsumer.zocomputer.io",
+  "steps": [
+    {
+      "id": "1", "order": 1, "action": "navigate",
+      "target": "https://showzo-cashlessconsumer.zocomputer.io",
+      "narration": "Welcome to ShowZo — an open-source, AI-powered walkthrough video generator that runs entirely on Zo Computer."
+    },
+    {
+      "id": "2", "order": 2, "action": "wait",
+      "target": "", "value": "3000",
+      "narration": "ShowZo turns any URL and natural language scenario into a narrated product walkthrough. Simply enter a URL and describe what you want to demo."
+    },
+    {
+      "id": "3", "order": 3, "action": "navigate",
+      "target": "https://showzo-cashlessconsumer.zocomputer.io/showzo",
+      "narration": "The main interface lets you input a target URL and scenario description. AI generates a step-by-step plan automatically."
+    },
+    {
+      "id": "4", "order": 4, "action": "wait",
+      "target": "", "value": "2000",
+      "narration": "ShowZo uses agent-browser to navigate real websites, take screenshots, and generate professional walkthrough videos."
+    },
+    {
+      "id": "5", "order": 5, "action": "navigate",
+      "target": "https://showzo-cashlessconsumer.zocomputer.io/showzo/videos",
+      "narration": "The videos page shows all completed walkthroughs. Each video combines narrated steps with screenshots of the actual product."
+    },
+    {
+      "id": "6", "order": 6, "action": "wait",
+      "target": "", "value": "2000",
+      "narration": "Unlike SaaS tools that cost hundreds per month, ShowZo is open-source and self-hosted on your Zo Computer with no recurring fees."
+    },
+    {
+      "id": "7", "order": 7, "action": "navigate",
+      "target": "https://showzo-cashlessconsumer.zocomputer.io/showzo/docs",
+      "narration": "The documentation page covers the API, architecture, and how to integrate ShowZo as a skill usable from natural language."
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "title": "CashlessConsumer Homepage Tour",
+  "url": "https://cashlessconsumer.in",
+  "steps": [
+    {"id":"1","order":1,"action":"navigate","target":"https://cashlessconsumer.in","narration":"Welcome to CashlessConsumer — your independent watchdog tracking India's fintech and digital public infrastructure."},
+    {"id":"2","order":2,"action":"wait","value":"2000","narration":"We publish research on UPI, Aadhaar, ONDC and the companies shaping India's digital economy."},
+    {"id":"3","order":3,"action":"scroll","value":"500","narration":"Scrolling down reveals our deep dives into payment regulation and the real cost of digital finance."},
+    {"id":"4","order":4,"action":"wait","value":"2000","narration":"Each article breaks down complex policy issues into actionable consumer insights."},
+    {"id":"5","order":5,"action":"scroll","value":"500","narration":"Our mission: hold fintech accountable and empower consumers with transparent information."},
+    {"id":"6","order":6,"action":"wait","value":"2000","narration":"Subscribe to stay updated on the latest in digital payments, privacy, and public infrastructure."}
+  ]
+}

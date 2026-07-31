@@ -1,0 +1,31 @@
+{
+  "title": "CashlessConsumer — Fintech Research Hub",
+  "url": "https://cashlessconsumer.in",
+  "steps": [
+    {
+      "id": "1", "order": 1, "action": "navigate",
+      "target": "https://cashlessconsumer.in",
+      "narration": "Welcome to CashlessConsumer — an independent fintech research hub tracking India's digital payments ecosystem with investigative reports and consumer advocacy."
+    },
+    {
+      "id": "2", "order": 2, "action": "navigate",
+      "target": "https://cashlessconsumer.in/about",
+      "narration": "The about page explains our mission: increasing digital payments awareness and representing consumers in policy discussions through evidence-based research."
+    },
+    {
+      "id": "3", "order": 3, "action": "navigate",
+      "target": "https://cashlessconsumer.in/tags/security",
+      "narration": "Our security research covers digital payment safety, data privacy, and the evolving threat landscape in India's rapidly growing fintech sector."
+    },
+    {
+      "id": "4", "order": 4, "action": "navigate",
+      "target": "https://cashlessconsumer.in/tags/aadhaar",
+      "narration": "Aadhaar research explores India's digital identity system, its integration with financial services, and implications for consumer privacy and data protection."
+    },
+    {
+      "id": "5", "order": 5, "action": "navigate",
+      "target": "https://www.npci.org.in",
+      "narration": "NPCI operates India's retail payment systems including UPI, RuPay, and NACH — processing billions of transactions monthly across the nation."
+    }
+  ]
+}

@@ -104,7 +104,7 @@ export async function runRecordingPipeline(
     log(sessionId, `Video assembled: ${finalVideo}`);
 
     emit({
-      status: "completed",
+      status: "complete",
       completedAt: Date.now(),
       finalVideo,
     });
@@ -205,7 +205,7 @@ async function assembleVideo(
   outputDir: string,
 ): Promise<string> {
   const videoPath = join(outputDir, "walkthrough.mp4");
-  const completedSteps = stepStates.filter((s) => s.status === "done" && existsSync(s.screenshotPath));
+  const completedSteps = stepStates.filter((s) => s.status === "done" && s.screenshotPath && existsSync(s.screenshotPath));
 
   if (completedSteps.length === 0) {
     throw new Error("No completed steps with screenshots to assemble");

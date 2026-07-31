@@ -151,7 +151,7 @@ describe("hashPlan", () => {
   test("hash changes when steps change", () => {
     const a = hashPlan(validPlan());
     const b = validPlan();
-    b.steps.push({ id: "step-4", order: 4, action: "wait", narration: "Pause" });
+    b.steps.push({ id: "step-4", order: 4, action: "wait", narration: "Pause", expected: "Pause completes" });
     const hb = hashPlan(b);
     expect(a).not.toBe(hb);
   });

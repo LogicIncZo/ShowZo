@@ -53,6 +53,16 @@ export async function executePlan(
   const interactionLog: any[] = [];
   const startTime = Date.now();
 
+  if (!session.stepsStatus || session.stepsStatus.length === 0) {
+    session.stepsStatus = plan.steps.map((s) => ({
+      id: s.id,
+      order: s.order,
+      action: s.action,
+      narration: s.narration,
+      status: "pending" as const,
+    }));
+  }
+
   try {
     // ── Step 0: Navigation ────────────────────────────────────────
     log(session, `Navigating to ${plan.url}...`);

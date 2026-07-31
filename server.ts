@@ -250,6 +250,7 @@ async function runPipeline(sessionId: string, plan: any) {
 
 /**
  * Assemble screenshots + audio into final video using ffmpeg.
+ * Uses a shell script to avoid Bun $ template quoting issues.
  */
 async function assembleVideo(
   shotsDir: string,
@@ -276,35 +277,59 @@ async function assembleVideo(
     const audioDuration = existsSync(audioFile) ? await getAudioDuration(audioFile) : 3;
     const duration = Math.max(audioDuration, 3);
 
-    // ffmpeg concat demuxer format: file path + duration
     lines.push(`file '${img}'`);
     lines.push(`duration ${duration}`);
   }
 
-  // Write concat file
   await Bun.write(listFile, lines.join("\n"));
 
-  // Build complex filter: crossfade between images
-  // For simplicity, use concat demuxer with audio mixing
   const audioFiles = files.map(f =>
     join(audioDir, f.replace(/\.png$/, ".mp3"))
   ).filter(f => existsSync(f));
 
-  if (audioFiles.length > 0) {
-    // Build amix filter for audio
-    const audioInputs = audioFiles.map((f, i) => `-i ${f}`).join(" ");
-    const amixInputs = audioFiles.map((_, i) => `[${i + 1}:a]`).join("");
-    const amixWeights = audioFiles.map(() => "1").join(" ");
+  const scriptPath = join(shotsDir, "..", "assemble.sh");
+  let script: string;
 
-    await withTimeout($`ffmpeg -y -f concat -safe 0 -i ${listFile} ${audioInputs} \
-      -filter_complex "${amixInputs}amix=inputs=${audioFiles.length}:duration=first:dropout_transition=2,volume=2.0[a]" \
-      -map 0:v -map "[a]" -c:v libx264 -preset fast -crf 23 -pix_fmt yuv420p \
-      -c:a aac -b:a 128k -shortest \
-      ${outputPath}`.quiet(), 120_000);
+  if (audioFiles.length > 0) {
+    const audioInputs = audioFiles.map(f => `-i '${f}'`).join(" ");
+    const amixInputs = audioFiles.map((_, i) => `[${i + 1}:a]`).join("");
+
+    script = `#!/bin/bash
+set -e
+ffmpeg -y -f concat -safe 0 -i '${listFile}' ${audioInputs} \\
+  -filter_complex "${amixInputs}amix=inputs=${audioFiles.length}:duration=first:dropout_transition=2,volume=2.0[a];[0:v]scale=trunc(iw/2)*2:trunc(ih/2)*2[v]" \\
+  -map "[v]" -map "[a]" -c:v libx264 -preset fast -crf 23 -pix_fmt yuv420p \\
+  -c:a aac -b:a 128k -shortest \\
+  '${outputPath}'
+`;
   } else {
-    await withTimeout($`ffmpeg -y -f concat -safe 0 -i ${listFile} \
-      -c:v libx264 -preset fast -crf 23 -pix_fmt yuv420p \
-      ${outputPath}`.quiet(), 60_000);
+    script = `#!/bin/bash
+set -e
+ffmpeg -y -f concat -safe 0 -i '${listFile}' \\
+  -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2" -c:v libx264 -preset fast -crf 23 -pix_fmt yuv420p \\
+  '${outputPath}'
+`;
+  }
+
+  await Bun.write(scriptPath, script);
+  addLog(sessionId, `Video assembly script written: ${scriptPath}`);
+
+  try {
+    const { exitCode } = await withTimeout($`bash ${scriptPath}`.quiet(), 180_000);
+    if (exitCode !== 0) {
+      throw new Error(`ffmpeg exited with code ${exitCode}`);
+    }
+  } catch (err: any) {
+    // For debugging, dump the script and session state on failure
+    const scriptContent = existsSync(scriptPath) ? readFileSync(scriptPath, "utf-8").slice(0, 2000) : "no script";
+    addLog(sessionId, `Assembly failed: ${err.message}`);
+    addLog(sessionId, `Script saved at ${scriptPath} for manual inspection`);
+    addLog(sessionId, `Script snippet: ${scriptContent.replace(/\n/g, " | ").slice(0, 500)}`);
+    throw err;
+  }
+
+  if (!existsSync(outputPath)) {
+    throw new Error("ffmpeg did not produce output video");
   }
 
   addLog(sessionId, `Final video: ${outputPath}`);
@@ -396,6 +421,64 @@ app.post("/api/plan", async (c) => {
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : "Internal server error";
     console.error("POST /api/plan error:", message);
+    return c.json({ error: message }, 500);
+  }
+});
+
+
+app.post("/api/suggest-idea", async (c) => {
+  try {
+    const body = await c.req.json();
+    const { url } = body || {};
+
+    if (!url || typeof url !== "string" || !url.trim()) {
+      return c.json({ error: "Missing required field: url" }, 400);
+    }
+
+    const cleanUrl = url.trim();
+    try { new URL(cleanUrl); } catch {
+      return c.json({ error: "Invalid URL format" }, 400);
+    }
+
+    const authToken = process.env.ZO_API_KEY || process.env.ZO_CLIENT_IDENTITY_TOKEN;
+    if (!authToken) {
+      return c.json({ error: "AI service not available" }, 503);
+    }
+
+    const prompt = `You are ShowZo, a walkthrough video planner. Given a URL, suggest ONE compelling demo idea for a walkthrough video of that site. The idea must be a specific, concrete user flow that demonstrates the site key functionality — not a generic overview.
+
+URL: ${cleanUrl}
+
+Rules:
+- Be specific: name the buttons, pages, and actions a real user would take
+- Focus on the site primary value proposition
+- Describe 4-8 natural steps as a continuous scenario
+- Keep it to 2-3 sentences
+
+Respond with ONLY the scenario description — no preamble, no labels. Example: "Navigate to the dashboard, click the Add Widget button in the top-right corner, configure the data source by selecting Analytics from the dropdown, then save and view the new widget on the main dashboard."`;
+
+    const response = await fetch(ZO_ASK_URL, {
+      method: "POST",
+      headers: {
+        "authorization": authToken,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({
+        input: prompt,
+        model_name: MODEL,
+      }),
+    });
+
+    if (!response.ok) {
+      const text = await response.text();
+      throw new Error(`Zo API error (${response.status}): ${text}`);
+    }
+
+    const result = await response.json();
+    return c.json({ suggestion: result.output.trim() });
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : "Internal server error";
+    console.error("POST /api/suggest-idea error:", message);
     return c.json({ error: message }, 500);
   }
 });

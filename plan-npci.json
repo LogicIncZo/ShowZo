@@ -1,0 +1,12 @@
+{
+  "title": "NPCI UPI Product Overview",
+  "url": "https://www.npci.org.in/what-we-do/upi/product-overview",
+  "steps": [
+    {"id":"1","order":1,"action":"navigate","target":"https://www.npci.org.in/what-we-do/upi/product-overview","narration":"NPCI operates UPI — India's real-time payment system processing over 10 billion transactions monthly."},
+    {"id":"2","order":2,"action":"wait","value":"3000","narration":"This page explains how UPI works: linking bank accounts to a single mobile identity."},
+    {"id":"3","order":3,"action":"scroll","value":"600","narration":"UPI enables peer-to-peer and merchant payments through a simple virtual payment address."},
+    {"id":"4","order":4,"action":"wait","value":"2000","narration":"The UPI ecosystem includes banks, third-party apps like Google Pay and PhonePe, and NPCI's own BHIM app."},
+    {"id":"5","order":5,"action":"scroll","value":"600","narration":"Transaction limits, security features, and interoperability standards are all documented here."},
+    {"id":"6","order":6,"action":"wait","value":"2000","narration":"UPI's open architecture has made it the backbone of India's digital payment revolution."}
+  ]
+}

@@ -252,7 +252,7 @@ async function runPipeline(
 
   for (let i = 0; i < plan.steps.length; i++) {
     const step = plan.steps[i];
-    const sStatus = session.stepsStatus.find((s) => s.id === step.id);
+    const sStatus = session.steps.find((s) => s.id === step.id);
     if (sStatus) {
       sStatus.status = "running";
       session.currentStep = i;
@@ -352,21 +352,17 @@ async function runPipeline(
   let subtitleIndex = 1;
   let subtitleOffset = 0;
 
-  for (const scene of plan.scenes) {
+  for (const scene of plan.scenes ?? []) {
     const text = scene.narration || `Step ${scene.order}`;
     fullNarration += text + " ";
 
     // Generate TTS for each scene
     const ttsFile = join(outputDir, `scene_${scene.order}.mp3`);
     try {
-      await $`edge-tts --voice en-US-JennyNeural --text ${text} --write-media ${ttsFile}`
-        .quiet()
-        .timeout(30000);
+      await withTimeout($`edge-tts --voice en-US-JennyNeural --text ${text} --write-media ${ttsFile}`.quiet(), 30000);
     } catch {
       // If edge-tts not available, create silent audio
-      await $`ffmpeg -y -f lavfi -i anullsrc=r=44100:cl=mono -t ${Math.max(text.length * 0.06, 2)} ${ttsFile}`
-        .quiet()
-        .timeout(10000);
+      await withTimeout($`ffmpeg -y -f lavfi -i anullsrc=r=44100:cl=mono -t ${Math.max(text.length * 0.06, 2)} ${ttsFile}`.quiet(), 10000);
     }
 
     // Get duration of audio
@@ -385,20 +381,15 @@ async function runPipeline(
   }
 
   // Write subtitles
-  const srtLines = subtitleEntries
-    .map((e) => `${e.index}\n${formatTime(e.start)} --> ${formatTime(e.end)}\n${e.text}\n`)
-    .join("\n");
-  writeFileSync(subtitleFile, srtLines);
+  writeFileSync(subtitleFile, buildSrt(subtitleEntries));
 
   // Concatenate all scene audio
   const concatFile = join(outputDir, "audio_concat.txt");
-  const audioFiles = plan.scenes
+  const audioFiles = (plan.scenes ?? [])
     .map((_, i) => `file 'scene_${i + 1}.mp3'`)
     .join("\n");
   writeFileSync(concatFile, audioFiles);
-  await $`ffmpeg -y -f concat -safe 0 -i ${concatFile} -c copy ${narrationFile}`
-    .quiet()
-    .timeout(30000);
+  await withTimeout($`ffmpeg -y -f concat -safe 0 -i ${concatFile} -c copy ${narrationFile}`.quiet(), 30000);
 
   // Phase 3: Build final video from screenshots + narration
   session.log.push("[ASSEMBLY] Building video from frames + narration...");
@@ -414,27 +405,23 @@ async function runPipeline(
     const totalNarrationDuration = subtitleOffset || 15;
     const fps = Math.max(frameCount / totalNarrationDuration, 0.5);
 
-    await $`ffmpeg -y -framerate ${fps} -i ${screenshotsDir}/step_%03d.png -i ${narrationFile} \
+    await withTimeout($`ffmpeg -y -framerate ${fps} -i ${screenshotsDir}/step_%03d.png -i ${narrationFile} \
       -c:v libx264 -preset ultrafast -pix_fmt yuv420p -c:a aac -b:a 128k \
-      -shortest ${finalVideo}`
-      .quiet()
-      .timeout(60000);
+      -shortest ${finalVideo}`.quiet(), 60000);
   } else {
     // Fallback: create a simple title card video
-    await $`ffmpeg -y -f lavfi -i color=c=#1a1a2e:s=1280x720:d=15 \
+    await withTimeout($`ffmpeg -y -f lavfi -i color=c=#1a1a2e:s=1280x720:d=15 \
       -vf "drawtext=text='ShowZo Walkthrough':fontcolor=white:fontsize=48:x=(w-text_w)/2:y=(h-text_h)/2" \
-      -i ${narrationFile} -c:a aac -shortest ${finalVideo}`
-      .quiet()
-      .timeout(30000);
+      -i ${narrationFile} -c:a aac -shortest ${finalVideo}`.quiet(), 30000);
   }
 
   // Clean up raw audio files
-  for (const scene of plan.scenes) {
+  for (const scene of plan.scenes ?? []) {
     try { rmSync(join(outputDir, `scene_${scene.order}.mp3`)); } catch {}
   }
 
   session.status = "complete";
-  session.videoUrl = `/api/output/${sessionId}/final.mp4`;
+  session.finalVideo = `/api/output/${sessionId}/final.mp4`;
   session.completedAt = Date.now();
   session.log.push(`[DONE] Video ready: ${finalVideo}`);
   saveSession(session);
@@ -443,7 +430,7 @@ async function runPipeline(
 // ── Helpers ─────────────────────────────────────────────────────────────────
 
 async function runAgentCommand(command: string): Promise<string> {
-  const result = await $`agent-browser ${command}`.timeout(30000).text();
+  const result = await withTimeout($`agent-browser ${command}`.quiet(), 30000).then((r: { text(): string }) => r.text());
   return result.trim();
 }
 
@@ -451,14 +438,41 @@ function sleep(ms: number): Promise<void> {
   return new Promise((r) => setTimeout(r, ms));
 }
 
-function formatTime(seconds: number): string {
-  const h = Math.floor(seconds / 3600);
-  const m = Math.floor((seconds % 3600) / 60);
-  const s = seconds % 60;
-  const cs = Math.floor((s - Math.floor(s)) * 100);
-  return `${pad(h)}:${pad(m)}:${pad(Math.floor(s))},${pad(cs)}`;
+async function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error(`Timed out after ${ms}ms`)), ms);
+      }),
+    ]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+export function buildSrt(entries: { index: number; start: number; end: number; text: string }[]): string {
+  return entries
+    .map((e) => `${e.index}\n${formatTime(e.start)} --> ${formatTime(e.end)}\n${e.text}\n`)
+    .join("\n");
+}
+
+export function formatTime(seconds: number): string {
+  const totalMs = Math.round(seconds * 1000);
+  const h = Math.floor(totalMs / 3600000);
+  const rem1 = totalMs % 3600000;
+  const m = Math.floor(rem1 / 60000);
+  const rem2 = rem1 % 60000;
+  const sec = Math.floor(rem2 / 1000);
+  const ms = rem2 % 1000;
+  return `${pad(h)}:${pad(m)}:${pad(sec)},${pad3(ms)}`;
 }
 
 function pad(n: number): string {
   return String(n).padStart(2, "0");
+}
+
+function pad3(n: number): string {
+  return String(n).padStart(3, "0");
 }
