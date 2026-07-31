@@ -67,7 +67,7 @@ echo "Screenshots: ${#SCREENSHOTS[@]}"
 # Slop detection
 echo ""
 echo "--- Slop Detection ---"
-UNIQUE=$(python3 /home/workspace/Skills/showzo-video/scripts/slop-detector.py "$SESSION_DIR/screenshots" 3.0 2>&1)
+UNIQUE=$(python3 /home/workspace/Skills/showzo-video/scripts/slop-detector.py "$SESSION_DIR/screenshots" 2>&1)
 echo "$UNIQUE"
 
 # Get unique indices
@@ -168,7 +168,7 @@ if [ -f "$OUTPUT_FILE" ]; then
     # Report uniqueness
     echo ""
     echo "=== Uniqueness Report ==="
-    python3 /home/workspace/Skills/showzo-video/scripts/slop-detector.py "$SESSION_DIR/screenshots" 1.0 2>&1
+    python3 /home/workspace/Skills/showzo-video/scripts/slop-detector.py "$SESSION_DIR/screenshots" 2>&1
 else
     echo "  ✗ Assembly failed"
     exit 1

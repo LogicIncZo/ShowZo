@@ -5,7 +5,7 @@
 **Team:** CashlessConsumer  
 **Repository:** [CCAgentOrg/ShowZo](https://github.com/CCAgentOrg/ShowZo)  
 **Live Demo:** [https://showzo-cashlessconsumer.zocomputer.io](https://showzo-cashlessconsumer.zocomputer.io)  
-**Skill (Zo-native):** `Skills/zo-walkthrough-video/`
+**Skill (Zo-native):** `Skills/showzo-video/`
 
 ---
 
@@ -68,7 +68,7 @@ User Input (URL + Scenario)
 | AI scene generation | ✓ | ✓ | ✓ | **✓** (Zo /ask) |
 | Natural language input | ✓ | ✓ | ✓ | **✓** |
 | No monthly subscription | ✗ ($29-199/mo) | ✗ | ✗ | **✓** (free on Zo) |
-| Cursor/click effects | ✓ | ✓ | ✓ | **✓** (planned) |
+| Cursor/click effects | ✓ | ✓ | ✓ | ✗ (planned) |
 
 ---
 
@@ -115,7 +115,7 @@ ShowZo runs on **Zo Computer** — your personal AI computer. No subscriptions, 
 
 ## 📊 Test Coverage
 
-- **80+ unit tests** across pipeline modules and UI
+- **43 unit tests** across pipeline modules and UI
 - CI pipeline validates builds, type-checks, and runs tests
 - Screenshot verification tests ensure recording fidelity
 
@@ -123,11 +123,14 @@ ShowZo runs on **Zo Computer** — your personal AI computer. No subscriptions, 
 
 ## 🔮 Roadmap
 
-1. **Dogfood video** — ShowZo recording its own walkthrough (submission video)
-2. **Screenshot-snapshot fallback** — for sites that block headless browsers
-3. **Cursor overlay + zoom effects** — competitive parity with Trupeer
-4. **Custom branding** — logo watermarks, color themes
-5. **Multi-language narration** — Hindi, Tamil, other Indian languages
+**Shipped:**
+- ✅ **Dogfood video** — ShowZo recording its own walkthrough (`demo1-final.mp4` in repo)
+
+**Next:**
+1. **Screenshot-snapshot fallback** — for sites that block headless browsers
+2. **Cursor overlay + zoom effects** — competitive parity with Trupeer
+3. **Custom branding** — logo watermarks, color themes
+4. **Multi-language narration** — Hindi, Tamil, other Indian languages
 
 ---
 
